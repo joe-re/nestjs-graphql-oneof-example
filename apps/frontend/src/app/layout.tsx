@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { GraphQLProvider } from "@/lib/urql-provider";
 
 export const metadata: Metadata = {
-  title: "GraphQL OneOf Example",
-  description: "NextJS + GraphQL OneOf Demo",
+  title: "EC Mini Site - Cart",
+  description: "NextJS + GraphQL OneOf Demo - Shopping Cart",
 };
 
 export default function RootLayout({
@@ -12,7 +13,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <GraphQLProvider>{children}</GraphQLProvider>
+      </body>
     </html>
   );
 }

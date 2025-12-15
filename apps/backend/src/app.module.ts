@@ -3,6 +3,9 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'path';
 import { AppResolver } from './app.resolver';
+import { StoreService } from './store/store.service';
+import { ItemsResolver } from './items/items.resolver';
+import { CartResolver } from './cart/cart.resolver';
 
 @Module({
   imports: [
@@ -17,6 +20,6 @@ import { AppResolver } from './app.resolver';
       introspection: process.env.NODE_ENV !== 'production',
     }),
   ],
-  providers: [AppResolver],
+  providers: [AppResolver, StoreService, ItemsResolver, CartResolver],
 })
 export class AppModule {}

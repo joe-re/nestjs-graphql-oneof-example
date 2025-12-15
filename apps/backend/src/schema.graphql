@@ -1,3 +1,62 @@
 type Query {
   ping: String!
+  items(filter: String): [Item!]!
+  cart(cartId: ID!): Cart!
+}
+
+type Mutation {
+  addToCart(input: AddToCartInput!): Cart!
+  applyDiscount(input: ApplyDiscountInput!): Cart!
+}
+
+type Item {
+  id: ID!
+  sku: String!
+  barcode: String
+  name: String!
+}
+
+type Cart {
+  id: ID!
+  items: [CartItem!]!
+  discounts: [CartDiscount!]!
+}
+
+type CartItem {
+  key: String!
+  quantity: Int!
+}
+
+type CartDiscount {
+  kind: DiscountKind!
+  value: String!
+}
+
+enum DiscountKind {
+  COUPON
+  GIFT_CARD
+  PROMOTION
+}
+
+input AddToCartItemBy @oneOf {
+  productId: ID
+  sku: String
+  barcode: String
+}
+
+input AddToCartInput {
+  cartId: ID!
+  itemBy: AddToCartItemBy!
+  quantity: Int!
+}
+
+input DiscountBy @oneOf {
+  couponCode: String
+  giftCardCode: String
+  promotionId: ID
+}
+
+input ApplyDiscountInput {
+  cartId: ID!
+  discountBy: DiscountBy!
 }
