@@ -1,8 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException } from '@nestjs/common';
 import { CartResolver } from './cart.resolver';
 import { StoreService } from '../store/store.service';
-import { Cart, DiscountKind } from '../graphql';
+import { Cart, DiscountKind } from '../graphql/index';
 
 describe('CartResolver', () => {
   let resolver: CartResolver;
@@ -41,11 +40,11 @@ describe('CartResolver', () => {
     expect(resolver).toBeDefined();
   });
 
-  describe('getCart', () => {
+  describe('cart', () => {
     it('should return cart by id', () => {
       mockStoreService.getCart.mockReturnValue(mockCart);
 
-      const result = resolver.getCart('cart-1');
+      const result = resolver.cart('cart-1');
 
       expect(storeService.getCart).toHaveBeenCalledWith('cart-1');
       expect(result).toEqual(mockCart);
@@ -112,29 +111,8 @@ describe('CartResolver', () => {
       expect(result).toEqual(cartWithItem);
     });
 
-    it('should throw BadRequestException for quantity less than 1', () => {
-      expect(() =>
-        resolver.addToCart({
-          cartId: 'cart-1',
-          itemBy: { productId: 'item-1' },
-          quantity: 0,
-        }),
-      ).toThrow(BadRequestException);
-
-      expect(storeService.addToCart).not.toHaveBeenCalled();
-    });
-
-    it('should throw BadRequestException for non-integer quantity', () => {
-      expect(() =>
-        resolver.addToCart({
-          cartId: 'cart-1',
-          itemBy: { productId: 'item-1' },
-          quantity: 1.5,
-        }),
-      ).toThrow(BadRequestException);
-
-      expect(storeService.addToCart).not.toHaveBeenCalled();
-    });
+    // Note: Quantity validation tests (quantity < 1, non-integer quantity) are in store.service.spec.ts
+    // The resolver delegates validation to the service layer and class-validator's ValidationPipe
   });
 
   describe('applyDiscount', () => {

@@ -7,7 +7,7 @@ import {
   DiscountKind,
   AddToCartItemBy,
   DiscountBy,
-} from '../graphql';
+} from '../graphql/index';
 
 @Injectable()
 export class StoreService {
@@ -105,6 +105,10 @@ export class StoreService {
         throw new NotFoundException(`Item with barcode "${itemBy.barcode}" not found`);
       }
     } else {
+      // Fallback validation for @oneOf constraint.
+      // This serves as a defensive check in case the GraphQL validation rule
+      // (oneOfValidationRule) is bypassed or not properly configured.
+      // The primary validation is performed by the GraphQL layer.
       throw new BadRequestException('One of productId, sku, or barcode must be provided');
     }
 
@@ -133,6 +137,10 @@ export class StoreService {
     } else if (discountBy.promotionId) {
       discount = { kind: DiscountKind.PROMOTION, value: discountBy.promotionId };
     } else {
+      // Fallback validation for @oneOf constraint.
+      // This serves as a defensive check in case the GraphQL validation rule
+      // (oneOfValidationRule) is bypassed or not properly configured.
+      // The primary validation is performed by the GraphQL layer.
       throw new BadRequestException(
         'One of couponCode, giftCardCode, or promotionId must be provided',
       );

@@ -1,0 +1,85 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""Input for adding an item to the cart"""
+input AddToCartInput {
+  cartId: ID!
+  itemBy: AddToCartItemBy!
+  quantity: Int!
+}
+
+"""Specify item by one identifier (productId, sku, or barcode)"""
+input AddToCartItemBy {
+  barcode: String
+  productId: ID
+  sku: String
+}
+
+"""Input for applying a discount to the cart"""
+input ApplyDiscountInput {
+  cartId: ID!
+  discountBy: DiscountBy!
+}
+
+"""A shopping cart"""
+type Cart {
+  discounts: [CartDiscount!]!
+  id: ID!
+  items: [CartItem!]!
+}
+
+"""A discount applied to the cart"""
+type CartDiscount {
+  kind: DiscountKind!
+  value: String!
+}
+
+"""An item in the shopping cart"""
+type CartItem {
+  key: String!
+  quantity: Int!
+}
+
+"""
+Specify discount by one identifier (couponCode, giftCardCode, or promotionId)
+"""
+input DiscountBy {
+  couponCode: String
+  giftCardCode: String
+  promotionId: ID
+}
+
+"""The type of discount applied to a cart"""
+enum DiscountKind {
+  COUPON
+  GIFT_CARD
+  PROMOTION
+}
+
+"""A product item available in the store"""
+type Item {
+  barcode: String
+  id: ID!
+  name: String!
+  sku: String!
+}
+
+type Mutation {
+  """Add an item to the cart"""
+  addToCart(input: AddToCartInput!): Cart!
+
+  """Apply a discount to the cart"""
+  applyDiscount(input: ApplyDiscountInput!): Cart!
+}
+
+type Query {
+  """Get a cart by ID"""
+  cart(cartId: ID!): Cart!
+
+  """Get all items, optionally filtered"""
+  items(filter: String): [Item!]!
+
+  """Health check endpoint"""
+  ping: String!
+}

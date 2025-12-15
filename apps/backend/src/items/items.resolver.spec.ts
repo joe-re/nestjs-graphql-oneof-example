@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ItemsResolver } from './items.resolver';
 import { StoreService } from '../store/store.service';
-import { Item } from '../graphql';
+import { Item } from '../graphql/index';
 
 describe('ItemsResolver', () => {
   let resolver: ItemsResolver;
@@ -37,11 +37,11 @@ describe('ItemsResolver', () => {
     expect(resolver).toBeDefined();
   });
 
-  describe('findAll', () => {
+  describe('items', () => {
     it('should return all items when no filter provided', () => {
       mockStoreService.findAllItems.mockReturnValue(mockItems);
 
-      const result = resolver.findAll();
+      const result = resolver.items();
 
       expect(storeService.findAllItems).toHaveBeenCalledWith(undefined);
       expect(result).toEqual(mockItems);
@@ -51,7 +51,7 @@ describe('ItemsResolver', () => {
       const filteredItems = [mockItems[0]];
       mockStoreService.findAllItems.mockReturnValue(filteredItems);
 
-      const result = resolver.findAll('Mouse');
+      const result = resolver.items('Mouse');
 
       expect(storeService.findAllItems).toHaveBeenCalledWith('Mouse');
       expect(result).toEqual(filteredItems);
@@ -60,7 +60,7 @@ describe('ItemsResolver', () => {
     it('should return empty array when no items match', () => {
       mockStoreService.findAllItems.mockReturnValue([]);
 
-      const result = resolver.findAll('nonexistent');
+      const result = resolver.items('nonexistent');
 
       expect(storeService.findAllItems).toHaveBeenCalledWith('nonexistent');
       expect(result).toEqual([]);

@@ -17,7 +17,7 @@ NextJS + GraphQLでoneofの動作確認を行うためのサンプルを作成�
 
 ### backend
 - NestJS + GraphQL
-- SchemaFirstアプローチを採用
+- CodeFirstアプローチを採用
 - oneofの実装にあたってはhttps://github.com/nestjs/graphql/pull/3688 を参考
 - jestを用いたunit/e2eテストの実装
 
