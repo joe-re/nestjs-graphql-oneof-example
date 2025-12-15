@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ItemsResolver } from './items.resolver';
-import { StoreService, Item } from '../store/store.service';
+import { StoreService } from '../store/store.service';
+import { Item } from '../graphql';
 
 describe('ItemsResolver', () => {
   let resolver: ItemsResolver;

@@ -1,25 +1,7 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
 import { BadRequestException } from '@nestjs/common';
-import { StoreService, Cart } from '../store/store.service';
-
-interface AddToCartInput {
-  cartId: string;
-  itemBy: {
-    productId?: string;
-    sku?: string;
-    barcode?: string;
-  };
-  quantity: number;
-}
-
-interface ApplyDiscountInput {
-  cartId: string;
-  discountBy: {
-    couponCode?: string;
-    giftCardCode?: string;
-    promotionId?: string;
-  };
-}
+import { StoreService } from '../store/store.service';
+import { Cart, AddToCartInput, ApplyDiscountInput } from '../graphql';
 
 @Resolver('Cart')
 export class CartResolver {

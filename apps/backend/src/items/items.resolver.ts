@@ -1,5 +1,6 @@
 import { Resolver, Query, Args } from '@nestjs/graphql';
-import { StoreService, Item } from '../store/store.service';
+import { StoreService } from '../store/store.service';
+import { Item } from '../graphql';
 
 @Resolver('Item')
 export class ItemsResolver {

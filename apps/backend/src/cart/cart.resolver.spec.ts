@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
 import { CartResolver } from './cart.resolver';
-import { StoreService, Cart } from '../store/store.service';
+import { StoreService } from '../store/store.service';
+import { Cart, DiscountKind } from '../graphql';
 
 describe('CartResolver', () => {
   let resolver: CartResolver;
@@ -140,7 +141,7 @@ describe('CartResolver', () => {
     it('should apply coupon code', () => {
       const cartWithDiscount: Cart = {
         ...mockCart,
-        discounts: [{ kind: 'COUPON', value: 'SAVE10' }],
+        discounts: [{ kind: DiscountKind.COUPON, value: 'SAVE10' }],
       };
       mockStoreService.applyDiscount.mockReturnValue(cartWithDiscount);
 
@@ -158,7 +159,7 @@ describe('CartResolver', () => {
     it('should apply gift card code', () => {
       const cartWithDiscount: Cart = {
         ...mockCart,
-        discounts: [{ kind: 'GIFT_CARD', value: 'GIFT-ABC-123' }],
+        discounts: [{ kind: DiscountKind.GIFT_CARD, value: 'GIFT-ABC-123' }],
       };
       mockStoreService.applyDiscount.mockReturnValue(cartWithDiscount);
 
@@ -176,7 +177,7 @@ describe('CartResolver', () => {
     it('should apply promotion id', () => {
       const cartWithDiscount: Cart = {
         ...mockCart,
-        discounts: [{ kind: 'PROMOTION', value: 'promo-1' }],
+        discounts: [{ kind: DiscountKind.PROMOTION, value: 'promo-1' }],
       };
       mockStoreService.applyDiscount.mockReturnValue(cartWithDiscount);
 

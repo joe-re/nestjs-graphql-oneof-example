@@ -1,29 +1,13 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-
-export interface Item {
-  id: string;
-  sku: string;
-  barcode: string | null;
-  name: string;
-}
-
-export interface CartItem {
-  key: string;
-  quantity: number;
-}
-
-export type DiscountKind = 'COUPON' | 'GIFT_CARD' | 'PROMOTION';
-
-export interface CartDiscount {
-  kind: DiscountKind;
-  value: string;
-}
-
-export interface Cart {
-  id: string;
-  items: CartItem[];
-  discounts: CartDiscount[];
-}
+import {
+  Item,
+  Cart,
+  CartItem,
+  CartDiscount,
+  DiscountKind,
+  AddToCartItemBy,
+  DiscountBy,
+} from '../graphql';
 
 @Injectable()
 export class StoreService {
@@ -94,7 +78,7 @@ export class StoreService {
 
   addToCart(
     cartId: string,
-    itemBy: { productId?: string; sku?: string; barcode?: string },
+    itemBy: AddToCartItemBy,
     quantity: number,
   ): Cart {
     if (quantity < 1 || !Number.isInteger(quantity)) {
@@ -124,7 +108,7 @@ export class StoreService {
       throw new BadRequestException('One of productId, sku, or barcode must be provided');
     }
 
-    const existingItem = cart.items.find((ci) => ci.key === item!.id);
+    const existingItem = cart.items.find((ci: CartItem) => ci.key === item!.id);
     if (existingItem) {
       existingItem.quantity += quantity;
     } else {
@@ -136,18 +120,18 @@ export class StoreService {
 
   applyDiscount(
     cartId: string,
-    discountBy: { couponCode?: string; giftCardCode?: string; promotionId?: string },
+    discountBy: DiscountBy,
   ): Cart {
     const cart = this.getCart(cartId);
 
     let discount: CartDiscount;
 
     if (discountBy.couponCode) {
-      discount = { kind: 'COUPON', value: discountBy.couponCode };
+      discount = { kind: DiscountKind.COUPON, value: discountBy.couponCode };
     } else if (discountBy.giftCardCode) {
-      discount = { kind: 'GIFT_CARD', value: discountBy.giftCardCode };
+      discount = { kind: DiscountKind.GIFT_CARD, value: discountBy.giftCardCode };
     } else if (discountBy.promotionId) {
-      discount = { kind: 'PROMOTION', value: discountBy.promotionId };
+      discount = { kind: DiscountKind.PROMOTION, value: discountBy.promotionId };
     } else {
       throw new BadRequestException(
         'One of couponCode, giftCardCode, or promotionId must be provided',
@@ -155,7 +139,7 @@ export class StoreService {
     }
 
     const existingDiscount = cart.discounts.find(
-      (d) => d.kind === discount.kind && d.value === discount.value,
+      (d: CartDiscount) => d.kind === discount.kind && d.value === discount.value,
     );
     if (!existingDiscount) {
       cart.discounts.push(discount);

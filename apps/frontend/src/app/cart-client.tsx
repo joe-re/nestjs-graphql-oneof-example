@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@urql/next";
 import { graphql } from "@/generated/gql";
-import type { ItemsQuery } from "@/generated/graphql";
+import type { CartQuery as CartQueryType, ItemsQuery } from "@/generated/graphql";
 
 // GraphQL Operations
 const CartQuery = graphql(`
@@ -62,6 +62,8 @@ type ItemByMode = "productId" | "sku" | "barcode";
 type DiscountByMode = "couponCode" | "giftCardCode" | "promotionId";
 
 type Item = ItemsQuery["items"][number];
+type CartItem = CartQueryType["cart"]["items"][number];
+type CartDiscount = CartQueryType["cart"]["discounts"][number];
 
 interface CartPageClientProps {
   items: Item[];
@@ -141,12 +143,27 @@ const itemCardStyle: React.CSSProperties = {
   borderRadius: "4px",
   cursor: "pointer",
   backgroundColor: "white",
+  textAlign: "left",
+  width: "100%",
+  font: "inherit",
 };
 
 const selectedItemCardStyle: React.CSSProperties = {
   ...itemCardStyle,
   border: "2px solid #0070f3",
   backgroundColor: "#e6f0ff",
+};
+
+const srOnlyStyle: React.CSSProperties = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  padding: 0,
+  margin: "-1px",
+  overflow: "hidden",
+  clip: "rect(0, 0, 0, 0)",
+  whiteSpace: "nowrap",
+  border: 0,
 };
 
 const errorStyle: React.CSSProperties = {
@@ -367,15 +384,21 @@ export function CartPageClient({ items }: CartPageClientProps) {
 
           {/* Product List (productId mode) */}
           {itemByMode === "productId" && (
-            <div>
-              <p style={{ marginBottom: "0.5rem", fontWeight: "bold" }}>Select a product:</p>
+            <div role="radiogroup" aria-labelledby="product-selection-label">
+              <p id="product-selection-label" style={{ marginBottom: "0.5rem", fontWeight: "bold" }}>Select a product:</p>
               <div style={itemListStyle}>
                 {items.map((item) => (
-                  <div
+                  <button
                     key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedProductId === item.id}
                     style={selectedProductId === item.id ? selectedItemCardStyle : itemCardStyle}
                     onClick={() => setSelectedProductId(item.id)}
                   >
+                    <span style={srOnlyStyle}>
+                      {selectedProductId === item.id ? "Selected: " : "Select "}
+                    </span>
                     <div style={{ fontWeight: "bold", marginBottom: "0.25rem" }}>{item.name}</div>
                     <div style={{ fontSize: "0.875rem", color: "#666" }}>
                       SKU: {item.sku}
@@ -385,7 +408,7 @@ export function CartPageClient({ items }: CartPageClientProps) {
                         Barcode: {item.barcode}
                       </div>
                     )}
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -550,7 +573,7 @@ export function CartPageClient({ items }: CartPageClientProps) {
               {/* Cart Items */}
               <div style={{ marginBottom: "1.5rem" }}>
                 <h3 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>Cart Items</h3>
-                {cart?.items && cart.items.length > 0 ? (
+                {cart?.items != null && cart.items.length > 0 ? (
                   <table style={tableStyle}>
                     <thead>
                       <tr>
@@ -559,10 +582,10 @@ export function CartPageClient({ items }: CartPageClientProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {cart.items.map((item, index) => (
-                        <tr key={index}>
-                          <td style={tdStyle}>{item.key}</td>
-                          <td style={tdStyle}>{item.quantity}</td>
+                      {cart.items.map((cartItem: CartItem) => (
+                        <tr key={cartItem.key}>
+                          <td style={tdStyle}>{cartItem.key}</td>
+                          <td style={tdStyle}>{cartItem.quantity}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -575,7 +598,7 @@ export function CartPageClient({ items }: CartPageClientProps) {
               {/* Applied Discounts */}
               <div>
                 <h3 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>Applied Discounts</h3>
-                {cart?.discounts && cart.discounts.length > 0 ? (
+                {cart?.discounts != null && cart.discounts.length > 0 ? (
                   <table style={tableStyle}>
                     <thead>
                       <tr>
@@ -584,10 +607,10 @@ export function CartPageClient({ items }: CartPageClientProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {cart.discounts.map((discount, index) => (
-                        <tr key={index}>
-                          <td style={tdStyle}>{discount.kind}</td>
-                          <td style={tdStyle}>{discount.value}</td>
+                      {cart.discounts.map((cartDiscount: CartDiscount) => (
+                        <tr key={`${cartDiscount.kind}-${cartDiscount.value}`}>
+                          <td style={tdStyle}>{cartDiscount.kind}</td>
+                          <td style={tdStyle}>{cartDiscount.value}</td>
                         </tr>
                       ))}
                     </tbody>

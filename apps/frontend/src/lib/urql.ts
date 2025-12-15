@@ -1,9 +1,19 @@
 import { cacheExchange, createClient, fetchExchange } from "@urql/core";
 import { registerUrql } from "@urql/next/rsc";
 
+const getGraphqlEndpoint = (): string => {
+  const graphqlEndpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
+  if (!graphqlEndpoint) {
+    throw new Error(
+      "NEXT_PUBLIC_GRAPHQL_ENDPOINT environment variable is required"
+    );
+  }
+  return graphqlEndpoint;
+};
+
 const makeClient = () => {
   return createClient({
-    url: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT!,
+    url: getGraphqlEndpoint(),
     exchanges: [cacheExchange, fetchExchange],
   });
 };
