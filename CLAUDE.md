@@ -148,6 +148,13 @@ Task: code-reviewer (background) - コードレビュー
 Task: qa-engineer (background) - 動作検証
 ```
 
+### Agent Rules
+
+1. backend-engineerとfrontend-engineerは実装完了後、code-review-researcherとcode-reviewerにレビュー依頼をします。
+2. backend-engineerとfrontend-engineerはレビュー結果を修正後、最後レビュー依頼をします。
+3. レビュー結果が良好の場合、qa-engineerに動作確認を依頼します。
+4. qa-engineerの報告で不具合が見つかった場合には、backend-engineerとfrontend-engineerは修正します。この段階で1に戻り、qa-engineerの結果がパスするまで繰り返します。
+
 ## Communication Protocol
 
 ### 1. Schema共有
