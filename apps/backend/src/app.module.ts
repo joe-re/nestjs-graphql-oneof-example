@@ -8,10 +8,13 @@ import { AppResolver } from './app.resolver';
   imports: [
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      typePaths: ['./**/*.graphql'],
+      typePaths: [join(__dirname, '**/*.graphql')],
       definitions: {
-        path: join(process.cwd(), 'src/graphql.ts'),
+        path: join(__dirname, 'graphql.ts'),
+        outputAs: 'class',
       },
+      playground: process.env.NODE_ENV !== 'production',
+      introspection: process.env.NODE_ENV !== 'production',
     }),
   ],
   providers: [AppResolver],

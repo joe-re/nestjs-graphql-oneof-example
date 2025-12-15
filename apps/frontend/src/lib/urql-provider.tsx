@@ -9,7 +9,7 @@ export function GraphQLProvider({ children }: { children: React.ReactNode }) {
       isClient: typeof window !== "undefined",
     });
     const client = createClient({
-      url: "http://localhost:3001/graphql",
+      url: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT!,
       exchanges: [cacheExchange, ssr, fetchExchange],
       suspense: true,
     });

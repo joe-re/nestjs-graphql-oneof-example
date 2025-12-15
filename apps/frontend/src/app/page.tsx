@@ -1,15 +1,15 @@
 import { getClient } from "@/lib/urql";
-import { gql } from "@urql/core";
+import { graphql } from "@/generated/gql";
 
-const PingQuery = gql`
+const PingQueryDocument = graphql(`
   query Ping {
     ping
   }
-`;
+`);
 
 export default async function Home() {
   const client = getClient();
-  const result = await client.query(PingQuery, {});
+  const result = await client.query(PingQueryDocument, {});
 
   return (
     <main style={{ padding: "2rem", fontFamily: "system-ui, sans-serif" }}>
@@ -27,7 +27,7 @@ export default async function Home() {
           <div style={{ color: "red" }}>
             <p>Error: {result.error.message}</p>
             <p style={{ fontSize: "0.875rem", color: "#666" }}>
-              Make sure the backend is running on http://localhost:3001/graphql
+              Make sure the backend is running on {process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT}
             </p>
           </div>
         ) : (

@@ -8,8 +8,8 @@
 /* tslint:disable */
 /* eslint-disable */
 
-export interface IQuery {
-    ping(): string | Promise<string>;
+export abstract class IQuery {
+    abstract ping(): string | Promise<string>;
 }
 
 type Nullable<T> = T | null;

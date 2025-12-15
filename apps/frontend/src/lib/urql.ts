@@ -3,7 +3,7 @@ import { registerUrql } from "@urql/next/rsc";
 
 const makeClient = () => {
   return createClient({
-    url: "http://localhost:3001/graphql",
+    url: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT!,
     exchanges: [cacheExchange, fetchExchange],
   });
 };
